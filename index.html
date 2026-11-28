@@ -48,6 +48,7 @@
   .node.lab text,.node.on text{opacity:1}
   .node.on text{font-weight:500}
   .node.ddf text{opacity:1;font-weight:500;font-size:12px}
+  #yr{position:fixed;left:max(16px,env(safe-area-inset-left,0px));font:300 50px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#c4c4c4;z-index:1;pointer-events:none;font-variant-numeric:tabular-nums}
   #cap{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(58px + env(safe-area-inset-bottom,0px));
     font-size:13px;line-height:1.45;min-height:2.9em;z-index:2;pointer-events:none}
   #tip{position:fixed;z-index:5;pointer-events:none;max-width:260px;padding:8px 10px;border-radius:6px;background:var(--bg);color:var(--fg);border:1px solid var(--edge);font-size:12px;line-height:1.45;box-shadow:0 2px 10px rgba(0,0,0,.12)}
@@ -68,12 +69,13 @@
   <h1>Who DDF funds alongside</h1>
   <p>Funders that have co-funded a program with the Doris Duke Foundation. Funders of the same program cluster together and link to each other. Thicker, shorter lines to DDF mean larger shared programs. Bigger dots are funders with larger assets, and color is the DDF program.</p>
   <div id="filters">
-    <div class="grp" id="fy" role="group" aria-label="Filter by year"><span>Year</span></div>
+    <div class="grp" id="fy" role="group" aria-label="Filter by year"><span>Year</span><button type="button" class="chip" id="play" aria-label="Play timeline">&#9654; Play</button></div>
     <div class="grp" id="fa" role="group" aria-label="Filter by DDF program"><span>DDF program</span></div>
     <button id="clear" type="button" hidden>Clear filters</button>
   </div>
 </header>
 <svg id="svg" role="img" aria-label="Spring network with the Doris Duke Foundation at the center and the funders it has co-funded programs with around it."><g id="vp"><g id="peers"></g><g id="edges"></g><g id="hits"></g><g id="plabels"></g><g id="nodes"></g></g></svg>
+<div id="yr" hidden aria-hidden="true"></div>
 <div id="cap" aria-live="polite"></div>
 <div id="tip" hidden></div>
 <footer id="legend"></footer>
@@ -239,13 +241,37 @@ function chips(host,vals,set,conv,dot){
     const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=v;b.dataset.v=v;b.setAttribute("aria-pressed","false");
     if(dot) b.style.setProperty("--dot",dot(v));
     if(v==="Arts") b.title="Includes Humanity AI, whose DDF program is assumed";
-    b.onclick=()=>{const k=conv(v);set.has(k)?set.delete(k):set.add(k);update();};
+    b.onclick=()=>{stopPlay();const k=conv(v);set.has(k)?set.delete(k):set.add(k);update();};
     host.append(b);
   });
 }
 chips(document.getElementById("fy"),YEARS,selY,v=>+v);
 chips(document.getElementById("fa"),AREAS,selA,v=>v,v=>AREA_COLOR[v]);
-document.getElementById("clear").onclick=()=>{selY.clear();selA.clear();update();};
+document.getElementById("clear").onclick=()=>{stopPlay();selY.clear();selA.clear();update();};
+
+// ---- timeline playback: programs accumulate year by year; the year shows large at top left
+const yrEl=document.getElementById("yr"), playBtn=document.getElementById("play");
+let playT=null;
+function placeYr(){yrEl.style.top=(document.querySelector("header").getBoundingClientRect().bottom+10)+"px";}
+function stopPlay(){
+  if(playT===null) return;
+  clearInterval(playT);playT=null;yrEl.hidden=true;
+  playBtn.innerHTML="&#9654; Play";playBtn.setAttribute("aria-label","Play timeline");
+}
+function startPlay(){
+  let i=0;
+  const step=()=>{
+    selY.clear();YEARS.slice(0,i+1).forEach(y=>selY.add(y));
+    yrEl.textContent=YEARS[i];update();placeYr();
+    if(++i>=YEARS.length){clearInterval(playT);playT=setTimeout(stopPlay,2200);}
+  };
+  playBtn.innerHTML="&#10074;&#10074; Pause";playBtn.setAttribute("aria-label","Pause timeline");
+  placeYr();yrEl.hidden=false;
+  step();
+  if(i<YEARS.length) playT=setInterval(step,1800);
+}
+playBtn.onclick=()=>{playT===null?startPlay():stopPlay();};
+addEventListener("resize",()=>{if(playT!==null)placeYr();});
 
 // ---- focus and caption
 const cap=document.getElementById("cap");
