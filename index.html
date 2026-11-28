@@ -51,6 +51,7 @@
   .node:focus-visible path{stroke:var(--fg);stroke-width:2}
   .node text{font-size:10.5px;font-weight:300;fill:var(--label-lite);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:2.5px;stroke-linejoin:round;opacity:0;transition:opacity .15s}
   .node,.node .dot{cursor:pointer}
+  .node .tgt{fill:transparent;stroke:none;pointer-events:all}
   .node.on .dot{filter:none}
   .node.lab text,.node.on text{opacity:1}
   .node.on text{font-weight:500;fill:var(--label)}
@@ -173,8 +174,8 @@ const ASSETS = {
   "Alaska Conservation":[17.2,"mid-2025, total assets (public charity)"], "Aviv":[10.5,"2024, total assets"]
 };
 delete ASSETS["Komen"];
-const sizeScale = d3.scaleLog().domain([10,23000]).range([3,17]).clamp(true); // dot radius by assets, log scale
-const radius = d => d.ddf ? 10 : (d.assets ? sizeScale(d.assets[0]) : 3.5);
+const sizeScale = d3.scaleLog().domain([10,23000]).range([4.5,21]).clamp(true); // dot radius by assets, log scale
+const radius = d => d.ddf ? 12 : (d.assets ? sizeScale(d.assets[0]) : 5);
 
 // One persistent object per funder, so positions survive filtering.
 PROGRAMS.forEach((p,i)=>p.angle=i/PROGRAMS.length*2*Math.PI-Math.PI/2); // each program keeps a fixed spot on a ring around DDF
@@ -200,7 +201,7 @@ const sim=d3.forceSimulation(nodes)
   .force("link",d3.forceLink(links).id(d=>d.id).distance(d=>d.weight?dist(d.weight):170).strength(.25))
   .force("peer",d3.forceLink(peers).id(d=>d.id).distance(34).strength(.1))
   .force("charge",d3.forceManyBody().strength(-70))
-  .force("collide",d3.forceCollide().radius(d=>radius(d)+5))
+  .force("collide",d3.forceCollide().radius(d=>radius(d)+6))
   .on("tick",()=>{
     peerSel.attr("x1",d=>d.source.x).attr("y1",d=>d.source.y).attr("x2",d=>d.target.x).attr("y2",d=>d.target.y);
     edgeSel.attr("x1",d=>d.source.x).attr("y1",d=>d.source.y).attr("x2",d=>d.target.x).attr("y2",d=>d.target.y);
@@ -246,13 +247,13 @@ function update(){
     .attr("class",d=>"peer"+(d.programs.length>1?" two":""));
   edgeSel=d3.select("#edges").selectAll("line").data(links,d=>d.target).join("line")
     .attr("class",d=>"edge"+(d.weight?"":" nodata")).attr("stroke-width",d=>d.weight?w(d.weight):1);
-  const hitData=[...links.map(l=>({k:"e"+l.target,link:l,edge:true})),...peers.map(l=>({k:"p"+l.key,link:l}))];
+  const hitData=links.map(l=>({k:"e"+l.target,link:l,edge:true}));
   hitSel=d3.select("#hits").selectAll("line").data(hitData,d=>d.k).join("line").attr("class","hit")
     .on("mouseenter",(e,d)=>edgeTip(e,d)).on("mousemove",moveTip).on("mouseleave",hideTip);
   plabelSel=d3.select("#plabels").selectAll("text").data(act,d=>d.id).join("text").attr("class","plabel").style("fill",d=>AREA_COLOR[d.area]).text(d=>d.id);
   nodeSel=d3.select("#nodes").selectAll("g").data(nodes,d=>d.id).join(enter=>{
     const g=enter.append("g").attr("tabindex",0).attr("role","button");
-    g.append("g").attr("class","dot"); g.append("text");
+    g.append("circle").attr("class","tgt"); g.append("g").attr("class","dot"); g.append("text");
     return g;
   });
   nodeSel.attr("class",d=>"node"+(d.ddf?" ddf":((d.weight>=100||(d.assets&&d.assets[0]>=3000))?" lab":""))+(!d.ddf&&!d.assets?" nodata":"")+(!d.ddf&&d.active.length>=2?" multi":""))
@@ -272,7 +273,8 @@ function update(){
       .style("fill",s=>hollow?"none":(s.data==="ddf"?"var(--accent)":AREA_COLOR[s.data]))
       .style("stroke",s=>hollow?AREA_COLOR[s.data]:null);
   });
-  nodeSel.select("text").attr("dy",d=>d.ddf?-17:-10).text(d=>d.id);
+  nodeSel.select(".tgt").attr("r",d=>Math.max(radius(d)+5,15));
+  nodeSel.select("text").attr("dy",d=>-(radius(d)+5)).text(d=>d.id);
 
   sim.nodes(nodes);
   sim.force("link").links(links);
