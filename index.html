@@ -458,7 +458,7 @@ document.getElementById("legend").innerHTML=
   `<span><i style="border-top-width:1px;opacity:.35"></i>co-funders of the same program</span>`+
   [100,1000,10000].map(v=>{const r=sizeScale(v);return `<span><svg width="${2*r+2}" height="${2*r+2}" style="vertical-align:middle;margin-right:5px"><circle cx="${r+1}" cy="${r+1}" r="${r}" fill="var(--node)"/></svg>${fmtA(v)} assets</span>`;}).join("")+
   `<span><svg width="9" height="9" style="vertical-align:middle;margin-right:5px"><circle cx="4.5" cy="4.5" r="3.5" fill="none" stroke="var(--node)"/></svg>no figure found</span>`+
-  `<span>Dot color is the DDF program; a split dot funds in more than one. Line width is the size of the shared programs, not each funder's own gift. DDF is drawn at a fixed size.</span>`;
+  `<span style="flex-basis:100%">Dot color is the DDF program; a split dot funds in more than one. Line width is the size of the shared programs, not each funder's own gift. DDF is drawn at a fixed size.</span>`;
 
 addEventListener("resize",()=>{W=innerWidth-(view?pw():0);document.documentElement.style.setProperty("--pw",view?pw()+"px":"0px");H=innerHeight;ddf.fx=W/2;ddf.fy=CY();aim();sim.alpha(.4).restart();});
 update();
