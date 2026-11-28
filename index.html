@@ -204,7 +204,7 @@ function aim(){
 ddf.fx=W/2; ddf.fy=CY(); // DDF is anchored at the center; drag it to release
 svg.call(d3.zoom().scaleExtent([.5,4]).on("zoom",e=>vp.attr("transform",e.transform)));
 
-const drag=d3.drag()
+const drag=d3.drag().clickDistance(6)
   .on("start",(e,d)=>{if(!e.active)sim.alphaTarget(.3).restart();d.fx=d.x;d.fy=d.y;})
   .on("drag",(e,d)=>{d.fx=e.x;d.fy=e.y;})
   .on("end",(e,d)=>{if(!e.active)sim.alphaTarget(0); if(!d.ddf){d.fx=null;d.fy=null;}});
