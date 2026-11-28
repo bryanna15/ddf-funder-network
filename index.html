@@ -1,0 +1,269 @@
+<title>DDF Funder Network</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+  /* Layout: full-bleed spring network, quiet header with filters, one caption line that follows hover, legend at the foot. */
+  :root{
+    --bg:#fafaf8; --fg:#1d1f24; --muted:#7a7f8a; --edge:#9aa0ab; --node:#3b4252; --accent:#c2410c;
+    --c-arts:#7c5cd6; --c-child:#d6457f; --c-env:#2f9e5b; --c-med:#2f6fd6; /* one hue per DDF program, apart from the orange used for DDF itself */
+    --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){--bg:#101216; --fg:#e8e9ec; --muted:#8b909b; --edge:#5b616d; --node:#c7cbd4; --accent:#fb923c; --c-arts:#a58cf2; --c-child:#f27aa8; --c-env:#5fd08c; --c-med:#6aa2f5; color-scheme:dark}
+  }
+  :root[data-theme="dark"]{--bg:#101216; --fg:#e8e9ec; --muted:#8b909b; --edge:#5b616d; --node:#c7cbd4; --accent:#fb923c; --c-arts:#a58cf2; --c-child:#f27aa8; --c-env:#5fd08c; --c-med:#6aa2f5; color-scheme:dark}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--fg);font-family:var(--font);overflow:hidden;
+    padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  header{position:fixed;top:env(safe-area-inset-top,0px);left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));padding-top:16px;z-index:2;pointer-events:none}
+  h1{margin:0;font-size:15px;font-weight:600;letter-spacing:.01em}
+  header p{margin:4px 0 0;font-size:12px;color:var(--muted);max-width:46ch;line-height:1.5;text-wrap:balance}
+  #filters{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;pointer-events:auto}
+  .grp{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+  .grp>span{font-size:11px;color:var(--muted);margin-right:3px}
+  .chip{font:500 11px var(--font);padding:3px 9px;border-radius:999px;border:1px solid var(--edge);background:transparent;color:var(--fg);cursor:pointer}
+  .chip:hover{border-color:var(--fg)}
+  .chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+  .chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  #clear{font:400 11px var(--font);background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:3px 2px}
+  svg{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+  svg:active{cursor:grabbing}
+  .edge{stroke:var(--edge);stroke-opacity:.55;fill:none;stroke-linecap:round}
+  .edge.nodata{stroke-dasharray:2 4;stroke-opacity:.7}
+  .edge.on{stroke:var(--accent);stroke-opacity:1}
+  .edge.off,.node.off{opacity:.12}
+  .peer{stroke:var(--edge);stroke-width:.8;stroke-opacity:.16}
+  .peer.two{stroke-opacity:.34}
+  .peer.on{stroke:var(--accent);stroke-opacity:.5}
+  .peer.off{stroke-opacity:.03}
+  .plabel{font-size:10px;letter-spacing:.08em;text-transform:uppercase;fill:var(--muted);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:2.5px;stroke-linejoin:round}
+  .node path{stroke:var(--bg);stroke-width:1.5;cursor:pointer}
+  .node.nodata path{stroke-width:1.4px}
+  #fa .chip::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dot);margin-right:5px}
+  .node:focus{outline:none}
+  .node:focus-visible path{stroke:var(--fg);stroke-width:2}
+  .node text{font-size:10.5px;fill:var(--fg);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:2.5px;stroke-linejoin:round;opacity:0;transition:opacity .15s}
+  .node.lab text,.node.on text{opacity:1}
+  .node.on text{font-weight:500}
+  .node.ddf text{opacity:1;font-weight:500;font-size:12px}
+  #cap{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(58px + env(safe-area-inset-bottom,0px));
+    font-size:13px;line-height:1.45;min-height:2.9em;max-width:60ch;z-index:2;pointer-events:none}
+  #cap b{font-weight:500}
+  #cap span{color:var(--muted)}
+  footer{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));
+    display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;font-size:11px;color:var(--muted);z-index:2;pointer-events:none}
+  footer i{display:inline-block;width:26px;border-top:solid var(--edge);vertical-align:middle;margin-right:6px}
+  footer i.d{border-top:1px dotted var(--edge)}
+  @media (prefers-reduced-motion:reduce){.node text{transition:none}}
+</style>
+
+<header>
+  <h1>Who DDF funds alongside</h1>
+  <p>Funders that have co-funded a program with the Doris Duke Foundation. Funders of the same program cluster together and link to each other. Thicker, shorter lines to DDF mean larger shared programs. Bigger dots are funders with larger assets, and color is the DDF program.</p>
+  <div id="filters">
+    <div class="grp" id="fy" role="group" aria-label="Filter by year"><span>Year</span></div>
+    <div class="grp" id="fa" role="group" aria-label="Filter by DDF program"><span>DDF program</span></div>
+    <button id="clear" type="button" hidden>Clear filters</button>
+  </div>
+</header>
+<svg id="svg" role="img" aria-label="Spring network with the Doris Duke Foundation at the center and the funders it has co-funded programs with around it."><g id="vp"><g id="peers"></g><g id="edges"></g><g id="plabels"></g><g id="nodes"></g></g></svg>
+<div id="cap" aria-live="polite"></div>
+<footer id="legend"></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+// Programs where DDF funded alongside others. total = published size of the whole program in $M (null = not stated).
+// Line width is the combined size of the programs a funder shares with DDF, not that funder's own contribution.
+// area = DDF program area. Humanity AI's area is an assumption (the sources do not say which DDF program leads it).
+const PROGRAMS = [
+  {id:"Humanity AI", total:500, date:"Oct 2025", year:2025, area:"Arts", assumed:true, funders:["Mellon","Ford","Lumina","Kapor","MacArthur","Mozilla","Omidyar Network","Packard","Siegal Family Endowment"]},
+  {id:"Artists Make Technology", total:6.5, date:"Jan 2026", year:2026, area:"Arts", funders:["Mozilla","Hewlett","Ford"]},
+  {id:"DDF–Ford technology grants", total:4, date:"Jul 2026", year:2026, area:"Arts", funders:["Ford"]},
+  {id:"Artist Relief", total:10, date:"Apr 2020", year:2020, area:"Arts", funders:["Mellon","Ford","7G","Gottlieb","Amazon Literary Partnership","Warhol","Arison Arts","Tremaine","Frankenthaler","Jerome","Joan Mitchell","Knight","Kraus Family","Neiman","Metabolic Studio","Mike Kelley","Open Society","Pritzker Pucker","Salomon","Rauschenberg","Hostetler and Wrigley","Teiger","Wallace","de Kooning"]},
+  {id:"Tribal Nations Conservation Pledge", total:102.5, date:"Mar 2023", year:2023, area:"Environment", funders:["Alaska Conservation","Christensen","Decolonizing Wealth","Moore","Grousemont","Kaplan Fund","Packard","Resources Legacy","Re:wild","Walton","Water Foundation","Wilburforce","Hewlett","Wyss"]},
+  {id:"Fund to Retain Clinical Scientists", total:12.1, date:"Nov 2021", year:2021, area:"Medical Research", funders:["American Heart Association","Burroughs Wellcome","Templeton","Rita Allen","Walder"]},
+  {id:"Strengthening Pathways for Health Research", total:null, date:"2025", year:2025, area:"Medical Research", funders:["American Cancer Society","American Heart Association","Burroughs Wellcome","Dana","Donaghue","Prebys","Robertson","Susan G. Komen"]},
+  {id:"OPT-IN for Families", total:33, date:"Mar 2024", year:2024, area:"Child Well-being", funders:["Duke Endowment","Aviv"]}
+];
+const YEARS=[...new Set(PROGRAMS.map(p=>p.year))].sort();
+const AREAS=["Arts","Child Well-being","Environment","Medical Research"]; // DDF's National Programs, in the site's navigation order
+const AREA_COLOR={"Arts":"var(--c-arts)","Child Well-being":"var(--c-child)","Environment":"var(--c-env)","Medical Research":"var(--c-med)"};
+
+const fmt = m => m>=1000 ? "$"+(m/1000)+"B" : "$"+(Math.round(m*10)/10)+"M";
+const fmtA = m => m>=1000 ? "$"+(m/1000).toFixed(m>=10000?1:2).replace(/\.?0+$/,"")+"B" : "$"+Math.round(m)+"M";
+
+// Funder assets in $M: [value, year and basis]. Mostly total assets from the latest Form 990 or audited statements
+// (ProPublica Nonprofit Explorer and the funders' own reports). Public charities (AHA, ACS, Komen, Re:wild) report
+// total assets, not an endowment. Funders missing here had no figure found.
+const ASSETS = {
+  "Open Society":[23000,"2025, stated endowment"], "Ford":[18578.7,"2025, audited total assets"], "Hewlett":[14202.8,"2024, total assets"],
+  "Moore":[11522.7,"2024, total assets"], "MacArthur":[9900,"2025, total assets"], "Packard":[8547.2,"2024, total assets"],
+  "Mellon":[7800,"2025, endowment"], "Walton":[6144,"2024, total assets"], "Templeton":[3599.5,"2024, total assets"],
+  "Duke Endowment":[3567.3,"2024, total assets"], "Knight":[2533.4,"2024, total assets"], "American Heart Association":[2009.8,"mid-2025, total assets (public charity)"],
+  "Wallace":[1829.9,"2025, total assets"], "Wyss":[1709.3,"2024, total assets"], "American Cancer Society":[1652.9,"Mar 2025, total assets (public charity)"],
+  "Lumina":[1544.2,"2024, total assets"], "Prebys":[1092.6,"2024, total assets"], "Burroughs Wellcome":[885.7,"Aug 2025, total assets"],
+  "Siegal Family Endowment":[568.1,"2024, total assets (filed as Siegel Family Endowment)"], "Rauschenberg":[524.3,"May 2025, total assets"],
+  "Warhol":[391.3,"Apr 2025, total assets"], "Omidyar Network":[382.5,"2024, total assets (Omidyar Network Fund)"],
+  "Christensen":[327.1,"2024, total assets"], "Rita Allen":[203.3,"2024, total assets"], "Joan Mitchell":[198.4,"2025, total assets"],
+  "Komen":[0,""], "Susan G. Komen":[178.9,"Mar 2025, total assets (public charity)"], "Frankenthaler":[173.2,"2024, total assets"],
+  "Teiger":[159.5,"mid-2025, total assets"], "Walder":[154.6,"2024, total assets"], "Resources Legacy":[151.9,"2024, total assets"],
+  "Kaplan Fund":[143.6,"2024, total assets"], "Jerome":[128.9,"Apr 2026, total assets"], "Mozilla":[123.3,"2024, total assets"],
+  "Kapor":[115.5,"2024, total assets (Mitchell Kapor Foundation)"], "Donaghue":[81,"2025, total assets"], "Tremaine":[78.8,"2024, total assets"],
+  "Re:wild":[74.2,"mid-2025, total assets (public charity)"], "de Kooning":[73.9,"mid-2025, total assets"], "Water Foundation":[39,"2024, total assets"],
+  "Alaska Conservation":[17.2,"mid-2025, total assets (public charity)"], "Aviv":[10.5,"2024, total assets"]
+};
+delete ASSETS["Komen"];
+const sizeScale = d3.scaleLog().domain([10,23000]).range([3,17]).clamp(true); // dot radius by assets, log scale
+const radius = d => d.ddf ? 10 : (d.assets ? sizeScale(d.assets[0]) : 3.5);
+
+// One persistent object per funder, so positions survive filtering.
+PROGRAMS.forEach((p,i)=>p.angle=i/PROGRAMS.length*2*Math.PI-Math.PI/2); // each program keeps a fixed spot on a ring around DDF
+const allF=new Map();
+PROGRAMS.forEach(p=>p.funders.forEach(f=>{
+  if(!allF.has(f)) allF.set(f,{id:f,programs:[],active:[],weight:0,ux:0,uy:0});
+  allF.get(f).programs.push(p);
+}));
+allF.forEach(f=>f.assets=ASSETS[f.id]||null);
+const ddf={id:"Doris Duke Foundation",ddf:true,ux:0,uy:0,programs:[],weight:0};
+
+const w = d3.scaleSqrt().domain([0,620]).range([1.4,11]);
+const dist = d3.scaleSqrt().domain([0,620]).range([190,70]);
+
+const svg=d3.select("#svg"), vp=d3.select("#vp");
+let W=innerWidth,H=innerHeight;
+let nodes=[ddf], links=[], peers=[], act=PROGRAMS.slice();
+let nodeSel=d3.select("#nodes").selectAll("g"), edgeSel=d3.select("#edges").selectAll("line"),
+    peerSel=d3.select("#peers").selectAll("line"), plabelSel=d3.select("#plabels").selectAll("text");
+
+const R=()=>Math.min(W,H)*.3, CY=()=>H/2+20;
+const sim=d3.forceSimulation(nodes)
+  .force("link",d3.forceLink(links).id(d=>d.id).distance(d=>d.weight?dist(d.weight):170).strength(.25))
+  .force("peer",d3.forceLink(peers).id(d=>d.id).distance(34).strength(.1))
+  .force("charge",d3.forceManyBody().strength(-70))
+  .force("collide",d3.forceCollide().radius(d=>radius(d)+5))
+  .on("tick",()=>{
+    peerSel.attr("x1",d=>d.source.x).attr("y1",d=>d.source.y).attr("x2",d=>d.target.x).attr("y2",d=>d.target.y);
+    edgeSel.attr("x1",d=>d.source.x).attr("y1",d=>d.source.y).attr("x2",d=>d.target.x).attr("y2",d=>d.target.y);
+    nodeSel.attr("transform",d=>`translate(${d.x},${d.y})`);
+    plabelSel.attr("x",p=>d3.mean(p.funders,f=>allF.get(f).x)).attr("y",p=>d3.min(p.funders,f=>allF.get(f).y)-14);
+  });
+function aim(){
+  sim.force("x",d3.forceX(d=>d.ddf?W/2:W/2+d.ux*R()).strength(d=>d.ddf?0:.09))
+     .force("y",d3.forceY(d=>d.ddf?CY():CY()+d.uy*R()).strength(d=>d.ddf?0:.09));
+}
+ddf.fx=W/2; ddf.fy=CY(); // DDF is anchored at the center; drag it to release
+svg.call(d3.zoom().scaleExtent([.5,4]).on("zoom",e=>vp.attr("transform",e.transform)));
+
+const drag=d3.drag()
+  .on("start",(e,d)=>{if(!e.active)sim.alphaTarget(.3).restart();d.fx=d.x;d.fy=d.y;})
+  .on("drag",(e,d)=>{d.fx=e.x;d.fy=e.y;})
+  .on("end",(e,d)=>{if(!e.active)sim.alphaTarget(0); if(!d.ddf){d.fx=null;d.fy=null;}});
+
+// ---- filters
+const selY=new Set(), selA=new Set();
+function update(){
+  act=PROGRAMS.filter(p=>(!selY.size||selY.has(p.year))&&(!selA.size||selA.has(p.area)));
+  const on=new Set(act);
+  allF.forEach(f=>{
+    f.active=f.programs.filter(p=>on.has(p));
+    f.weight=d3.sum(f.active,p=>p.total||0);
+    if(f.active.length){f.ux=d3.mean(f.active,p=>Math.cos(p.angle));f.uy=d3.mean(f.active,p=>Math.sin(p.angle));}
+  });
+  const fs=[...allF.values()].filter(f=>f.active.length);
+  nodes=[ddf,...fs];
+  links=fs.map(f=>({source:ddf.id,target:f.id,weight:f.weight}));
+  const pm=new Map();
+  act.forEach(p=>{for(let i=0;i<p.funders.length;i++)for(let j=i+1;j<p.funders.length;j++){
+    const a=p.funders[i],b=p.funders[j],k=[a,b].sort().join("|");
+    if(!pm.has(k)) pm.set(k,{key:k,source:a,target:b,programs:[]});
+    pm.get(k).programs.push(p);
+  }});
+  peers=[...pm.values()];
+
+  peerSel=d3.select("#peers").selectAll("line").data(peers,d=>d.key).join("line")
+    .attr("class",d=>"peer"+(d.programs.length>1?" two":""));
+  edgeSel=d3.select("#edges").selectAll("line").data(links,d=>d.target).join("line")
+    .attr("class",d=>"edge"+(d.weight?"":" nodata")).attr("stroke-width",d=>d.weight?w(d.weight):1);
+  plabelSel=d3.select("#plabels").selectAll("text").data(act,d=>d.id).join("text").attr("class","plabel").style("fill",d=>AREA_COLOR[d.area]).text(d=>d.id);
+  nodeSel=d3.select("#nodes").selectAll("g").data(nodes,d=>d.id).join(enter=>{
+    const g=enter.append("g").attr("tabindex",0).attr("role","button");
+    g.append("g").attr("class","dot"); g.append("text");
+    return g;
+  });
+  nodeSel.attr("class",d=>"node"+(d.ddf?" ddf":((d.weight>=100||(d.assets&&d.assets[0]>=3000))?" lab":""))+(!d.ddf&&!d.assets?" nodata":""))
+    .attr("aria-label",d=>d.ddf?"Doris Duke Foundation":`${d.id}: ${d.active.map(p=>p.id).join(", ")}`)
+    .call(drag)
+    .on("mouseenter",(e,d)=>focusOn(d)).on("mouseleave",clear).on("focus",(e,d)=>focusOn(d)).on("blur",clear);
+  // Dot = one slice per DDF program the funder is active in (filters change this); DDF itself is a plain orange dot.
+  nodeSel.each(function(d){
+    const items=d.ddf?["ddf"]:[...new Set(d.active.map(p=>p.area))];
+    const arc=d3.arc().innerRadius(0).outerRadius(radius(d));
+    const hollow=!d.ddf&&!d.assets;
+    d3.select(this).select(".dot").selectAll("path").data(d3.pie().value(1).sort(null)(items),s=>s.data).join("path")
+      .attr("d",arc)
+      .style("fill",s=>hollow?"none":(s.data==="ddf"?"var(--accent)":AREA_COLOR[s.data]))
+      .style("stroke",s=>hollow?AREA_COLOR[s.data]:null);
+  });
+  nodeSel.select("text").attr("dy",d=>d.ddf?-17:-10).text(d=>d.id);
+
+  sim.nodes(nodes);
+  sim.force("link").links(links);
+  sim.force("peer").links(peers);
+  aim();
+  sim.alpha(.8).restart();
+
+  // controls and caption
+  document.querySelectorAll("#fy .chip").forEach(b=>b.setAttribute("aria-pressed",selY.has(+b.dataset.v)));
+  document.querySelectorAll("#fa .chip").forEach(b=>b.setAttribute("aria-pressed",selA.has(b.dataset.v)));
+  document.getElementById("clear").hidden=!(selY.size||selA.size);
+  clear();
+}
+function chips(host,vals,set,conv,dot){
+  vals.forEach(v=>{
+    const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=v;b.dataset.v=v;b.setAttribute("aria-pressed","false");
+    if(dot) b.style.setProperty("--dot",dot(v));
+    if(v==="Arts") b.title="Includes Humanity AI, whose DDF program is assumed";
+    b.onclick=()=>{const k=conv(v);set.has(k)?set.delete(k):set.add(k);update();};
+    host.append(b);
+  });
+}
+chips(document.getElementById("fy"),YEARS,selY,v=>+v);
+chips(document.getElementById("fa"),AREAS,selA,v=>v,v=>AREA_COLOR[v]);
+document.getElementById("clear").onclick=()=>{selY.clear();selA.clear();update();};
+
+// ---- focus and caption
+const cap=document.getElementById("cap");
+function idleText(){
+  if(!act.length) return `<b>No programs match both filters.</b><br><span>Clear one filter to see more.</span>`;
+  const n=nodes.length-1;
+  return `<span>${n} funder${n===1?"":"s"} across ${act.length} program${act.length===1?"":"s"}. Hover, tap or tab to a funder to see the programs you share. Drag to rearrange, scroll to zoom.</span>`;
+}
+function focusOn(d){
+  if(d.ddf){ clear();
+    cap.innerHTML=`<b>Doris Duke Foundation</b><br><span>${nodes.length-1} funders across ${act.length} programs</span>`; return; }
+  const co=new Set([d.id,ddf.id]);
+  d.active.forEach(p=>p.funders.forEach(f=>co.add(f)));
+  const mine=l=>l.source.id===d.id||l.target.id===d.id;
+  nodeSel.classed("off",n=>!co.has(n.id)).classed("on",n=>n.id===d.id);
+  edgeSel.classed("off",l=>l.target.id!==d.id).classed("on",l=>l.target.id===d.id);
+  peerSel.classed("off",l=>!mine(l)).classed("on",mine);
+  const k=co.size-2;
+  cap.innerHTML=`<b>${d.id}</b> <span>${d.assets?`· assets ${fmtA(d.assets[0])} (${d.assets[1]})`:"· no asset figure found"}</span><br><span>${d.active.map(p=>`${p.id} (${p.area}${p.assumed?", program assumed":""}; ${p.total?fmt(p.total):"amount not stated"}, ${p.date})`).join(" · ")}</span><br><span>Co-funds with ${k} other funder${k===1?"":"s"}</span>`;
+}
+function clear(){
+  nodeSel.classed("off",false).classed("on",false);edgeSel.classed("off",false).classed("on",false);peerSel.classed("off",false).classed("on",false);
+  cap.innerHTML=idleText();
+}
+
+// ---- legend
+document.getElementById("legend").innerHTML=
+  [10,100,500].map(v=>`<span><i style="border-top-width:${w(v).toFixed(1)}px"></i>${fmt(v)} shared</span>`).join("")+
+  `<span><i class="d"></i>amount not stated</span>`+
+  `<span><i style="border-top-width:1px;opacity:.35"></i>co-funders of the same program</span>`+
+  [100,1000,10000].map(v=>{const r=sizeScale(v);return `<span><svg width="${2*r+2}" height="${2*r+2}" style="vertical-align:middle;margin-right:5px"><circle cx="${r+1}" cy="${r+1}" r="${r}" fill="var(--node)"/></svg>${fmtA(v)} assets</span>`;}).join("")+
+  `<span><svg width="9" height="9" style="vertical-align:middle;margin-right:5px"><circle cx="4.5" cy="4.5" r="3.5" fill="none" stroke="var(--node)"/></svg>no figure found</span>`+
+  `<span>Dot color is the DDF program; a split dot funds in more than one. Line width is the size of the shared programs, not each funder's own gift. DDF is drawn at a fixed size.</span>`;
+
+addEventListener("resize",()=>{W=innerWidth;H=innerHeight;ddf.fx=W/2;ddf.fy=CY();aim();sim.alpha(.4).restart();});
+update();
+</script>
