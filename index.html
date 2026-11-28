@@ -345,7 +345,7 @@ function render(){
   if(view.t==="funders"){
     ptitle.textContent=`${fs.length} funders`;
     const list=[...fs].sort(byProgs);
-    html=`<p class="meta">Sorted by number of programs, then A to Z. Dot colors are the DDF programs each funder is in.</p>`+list.map(fRow).join("");
+    html=list.map(fRow).join("");
     pinned=null;clear();
   } else if(view.t==="programs"){
     ptitle.textContent=`${act.length} programs`;
