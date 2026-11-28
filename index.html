@@ -43,6 +43,8 @@
   .node:focus{outline:none}
   .node:focus-visible path{stroke:var(--fg);stroke-width:2}
   .node text{font-size:10.5px;fill:var(--fg);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:2.5px;stroke-linejoin:round;opacity:0;transition:opacity .15s}
+  .node,.node .dot{cursor:pointer}
+  .node.on .dot{filter:none}
   .node.lab text,.node.on text{opacity:1}
   .node.on text{font-weight:500}
   .node.ddf text{opacity:1;font-weight:500;font-size:12px}
@@ -167,6 +169,7 @@ const drag=d3.drag()
 // ---- filters
 const selY=new Set(), selA=new Set();
 function update(){
+  pinned=null;
   act=PROGRAMS.filter(p=>(!selY.size||selY.has(p.year))&&(!selA.size||selA.has(p.area)));
   const on=new Set(act);
   allF.forEach(f=>{
@@ -201,7 +204,10 @@ function update(){
   nodeSel.attr("class",d=>"node"+(d.ddf?" ddf":((d.weight>=100||(d.assets&&d.assets[0]>=3000))?" lab":""))+(!d.ddf&&!d.assets?" nodata":""))
     .attr("aria-label",d=>d.ddf?"Doris Duke Foundation":`${d.id}: ${d.active.map(p=>p.id).join(", ")}`)
     .call(drag)
-    .on("mouseenter",(e,d)=>focusOn(d)).on("mouseleave",clear).on("focus",(e,d)=>focusOn(d)).on("blur",clear);
+    .on("mouseenter",(e,d)=>{if(!pinned)focusOn(d)}).on("mouseleave",()=>{if(!pinned)clear()})
+    .on("focus",(e,d)=>{if(!pinned)focusOn(d)}).on("blur",()=>{if(!pinned)clear()})
+    .on("click",(e,d)=>{e.stopPropagation();if(pinned===d){unpin();return;}pinned=d;focusOn(d);})
+    .on("keydown",(e,d)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();if(pinned===d)unpin();else{pinned=d;focusOn(d);}}});
   // Dot = one slice per DDF program the funder is active in (filters change this); DDF itself is a plain orange dot.
   nodeSel.each(function(d){
     const items=d.ddf?["ddf"]:[...new Set(d.active.map(p=>p.area))];
@@ -241,10 +247,14 @@ document.getElementById("clear").onclick=()=>{selY.clear();selA.clear();update()
 
 // ---- focus and caption
 const cap=document.getElementById("cap");
+let pinned=null;
+function unpin(){pinned=null;clear();}
+svg.on("click",()=>{if(pinned)unpin();});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&pinned)unpin();});
 function idleText(){
   if(!act.length) return `<b>No programs match both filters.</b><br><span>Clear one filter to see more.</span>`;
   const n=nodes.length-1;
-  return `<span>${n} funder${n===1?"":"s"} across ${act.length} program${act.length===1?"":"s"}. Hover, tap or tab to a funder to see the programs you share. Drag to rearrange, scroll to zoom.</span>`;
+  return `<span>${n} funder${n===1?"":"s"} across ${act.length} program${act.length===1?"":"s"}. Hover or tap a funder to see its programs and co-funders; click to pin it. Drag to rearrange, scroll to zoom.</span>`;
 }
 let hitSel;
 const tip=document.getElementById("tip");
@@ -276,7 +286,7 @@ function focusOn(d){
   edgeSel.classed("off",l=>l.target.id!==d.id).classed("on",l=>l.target.id===d.id);
   peerSel.classed("off",l=>!mine(l)).classed("on",mine);
   const k=co.size-2;
-  cap.innerHTML=`<b>${d.id}</b> <span>${d.assets?`· assets ${fmtA(d.assets[0])} (${d.assets[1]})`:"· no asset figure found"}</span><br><span>${d.active.map(p=>`${p.id} (${p.area}${p.assumed?", program assumed":""}; ${p.total?fmt(p.total):"amount not stated"}, ${p.date})`).join(" · ")}</span><br><span>Co-funds with ${k} other funder${k===1?"":"s"}</span>`;
+  cap.innerHTML=`<b>${d.id}</b> <span>${d.assets?`· assets ${fmtA(d.assets[0])} (${d.assets[1]})`:"· no asset figure found"}</span><br><span>${d.active.map(p=>`${p.id} (${p.area}${p.assumed?", program assumed":""}; ${p.total?fmt(p.total):"amount not stated"}, ${p.date})`).join(" · ")}</span><br><span>Co-funds with ${k} other funder${k===1?"":"s"}${pinned===d?" · pinned, click again or press Esc to release":""}</span>`;
 }
 function clear(){
   nodeSel.classed("off",false).classed("on",false);edgeSel.classed("off",false).classed("on",false);peerSel.classed("off",false).classed("on",false);
