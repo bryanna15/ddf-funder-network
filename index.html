@@ -17,7 +17,7 @@
     padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   header{position:fixed;top:env(safe-area-inset-top,0px);left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));padding-top:16px;z-index:2;pointer-events:none}
   h1{margin:0;font-size:15px;font-weight:600;letter-spacing:.01em}
-  header p{margin:4px 0 0;font-size:12px;color:var(--muted);max-width:46ch;line-height:1.5;text-wrap:balance}
+  header p{margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.5}
   #filters{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;pointer-events:auto}
   .grp{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
   .grp>span{font-size:11px;color:var(--muted);margin-right:3px}
@@ -28,13 +28,13 @@
   #clear{font:400 11px var(--font);background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:3px 2px}
   svg{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
   svg:active{cursor:grabbing}
-  .edge{stroke:var(--edge);stroke-opacity:.55;fill:none;stroke-linecap:round}
-  .edge.nodata{stroke-dasharray:2 4;stroke-opacity:.7}
-  .edge.on{stroke:var(--accent);stroke-opacity:1}
+  .edge{stroke:var(--edge);stroke-opacity:.4;fill:none;stroke-linecap:round}
+  .edge.nodata{stroke-dasharray:2 4;stroke-opacity:.5}
+  .edge.on{stroke:var(--edge);stroke-opacity:.6}
   .edge.off,.node.off{opacity:.12}
   .peer{stroke:var(--edge);stroke-width:.8;stroke-opacity:.16}
   .peer.two{stroke-opacity:.34}
-  .peer.on{stroke:var(--accent);stroke-opacity:.5}
+  .peer.on{stroke:var(--edge);stroke-opacity:.45}
   .peer.off{stroke-opacity:.03}
   .plabel{font-size:10px;letter-spacing:.08em;text-transform:uppercase;fill:var(--muted);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:2.5px;stroke-linejoin:round}
   .node path{stroke:var(--bg);stroke-width:1.5;cursor:pointer}
@@ -47,7 +47,7 @@
   .node.on text{font-weight:500}
   .node.ddf text{opacity:1;font-weight:500;font-size:12px}
   #cap{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(58px + env(safe-area-inset-bottom,0px));
-    font-size:13px;line-height:1.45;min-height:2.9em;max-width:60ch;z-index:2;pointer-events:none}
+    font-size:13px;line-height:1.45;min-height:2.9em;z-index:2;pointer-events:none}
   #cap b{font-weight:500}
   #cap span{color:var(--muted)}
   footer{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));
@@ -126,7 +126,7 @@ PROGRAMS.forEach(p=>p.funders.forEach(f=>{
 allF.forEach(f=>f.assets=ASSETS[f.id]||null);
 const ddf={id:"Doris Duke Foundation",ddf:true,ux:0,uy:0,programs:[],weight:0};
 
-const w = d3.scaleSqrt().domain([0,620]).range([1.4,11]);
+const w = d3.scaleSqrt().domain([0,620]).range([1,5.5]);
 const dist = d3.scaleSqrt().domain([0,620]).range([190,70]);
 
 const svg=d3.select("#svg"), vp=d3.select("#vp");
