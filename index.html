@@ -115,7 +115,7 @@
   <div id="filters">
     <div class="grp" id="fy" role="group" aria-label="Filter by year"><span>Year</span><button type="button" class="chip" id="play" aria-label="Play timeline">&#9654; Play</button></div>
     <div class="grp" id="fa" role="group" aria-label="Filter by DDF program"><span>DDF program</span></div>
-    <button id="clear" type="button" hidden>Clear filters</button>
+    <button id="clear" type="button" hidden>Reset</button>
   </div>
   <details id="about"><summary>About this data</summary>
     <p>Each dot represents a funder that has co-funded a program with the Doris Duke Foundation. Funders of the same program cluster together and link to each other. Thicker, shorter lines to DDF mean larger shared programs. Bigger dots are funders with larger assets, and color is the DDF program.</p>
@@ -283,7 +283,7 @@ function update(){
   // controls and caption
   document.querySelectorAll("#fy .chip").forEach(b=>b.setAttribute("aria-pressed",selY.has(+b.dataset.v)));
   document.querySelectorAll("#fa .chip").forEach(b=>b.setAttribute("aria-pressed",selA.has(b.dataset.v)));
-  document.getElementById("clear").hidden=!(selY.size||selA.size);
+  syncReset();
   panelSync();
   clear();
 }
@@ -298,7 +298,7 @@ function chips(host,vals,set,conv,dot){
 }
 chips(document.getElementById("fy"),YEARS,selY,v=>+v);
 chips(document.getElementById("fa"),AREAS,selA,v=>v,v=>AREA_COLOR[v]);
-document.getElementById("clear").onclick=()=>{stopPlay();selY.clear();selA.clear();update();};
+document.getElementById("clear").onclick=()=>{stopPlay();selY.clear();selA.clear();if(view){view=null;stack=[];setOpen(false);}pinned=null;update();clear();};
 
 // ---- timeline playback: programs accumulate year by year; the year shows large at top left
 const yrEl=document.getElementById("yr"), playBtn=document.getElementById("play");
@@ -421,6 +421,7 @@ cap.addEventListener("mouseenter",()=>clearTimeout(clearT));
 cap.addEventListener("mouseleave",()=>{if(!pinned)clear();});
 cap.addEventListener("click",e=>{const a=e.target.closest("a.more");if(!a)return;e.preventDefault();e.stopPropagation();
   show({t:"funder",id:a.dataset.id});});
+function syncReset(){document.getElementById("clear").hidden=!(selY.size||selA.size||pinned||view);}
 function unpin(){pinned=null;clear();}
 svg.on("click",()=>{if(pinned)unpin();});
 addEventListener("keydown",e=>{if(e.key==="Escape"){if(view)closePanel();else if(pinned)unpin();}});
@@ -454,6 +455,7 @@ function moveTip(e){
 }
 function hideTip(){tip.hidden=true;edgeSel.classed("on",false);}
 function focusOn(d){
+  syncReset();
   if(d.ddf){ clear();
     cap.innerHTML=`<b>Doris Duke Foundation</b><br><span>${nodes.length-1} funders across ${act.length} programs</span>`; return; }
   const co=new Set([d.id,ddf.id]);
@@ -466,6 +468,7 @@ function focusOn(d){
   cap.innerHTML=`<b>${d.id}</b> <a class="more" href="#" data-id="${d.id}">Click for more info &rsaquo;</a> <span>${d.assets?`· assets ${fmtA(d.assets[0])} (${d.assets[1]})`:"· no asset figure found"}</span><br><span>${d.active.map(p=>`${p.id} (${p.area}${p.assumed?", program assumed":""}; ${p.total?fmt(p.total):"amount not stated"}, ${p.date})`).join(" · ")}</span><br><span>Co-funds with ${k} other funder${k===1?"":"s"}${pinned===d?" · Esc or click empty space to release":""}</span>`;
 }
 function clear(){
+  syncReset();
   nodeSel.classed("off",false).classed("on",false);edgeSel.classed("off",false).classed("on",false);peerSel.classed("off",false).classed("on",false);
   cap.innerHTML=idleText();
   if(view&&view.t==="program"){const p=act.find(x=>x.id===view.id);if(p)hlProgram(p);}
