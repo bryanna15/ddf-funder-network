@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>DDF Funder Network</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap">
 <style>
   /* Layout: full-bleed spring network, quiet header with filters, one caption line that follows hover, legend at the foot. */
   :root{
-    --bg:#fafaf8; --fg:#1d1f24; --label:#4a4f5a; --muted:#7a7f8a; --edge:#9aa0ab; --node:#3b4252; --accent:#c2410c;
+    --bg:#fafaf8; --fg:#1d1f24; --label:#4a4f5a; --label-lite:#7f8490; --muted:#7a7f8a; --edge:#9aa0ab; --node:#3b4252; --accent:#c2410c;
     --c-arts:#7c5cd6; --c-child:#d6457f; --c-env:#2f9e5b; --c-med:#2f6fd6; /* one hue per DDF program, apart from the orange used for DDF itself */
     --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   }
   @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){--bg:#101216; --fg:#e8e9ec; --label:rgba(255,255,255,.9); --muted:#8b909b; --edge:#5b616d; --node:#c7cbd4; --accent:#fb923c; --c-arts:#a58cf2; --c-child:#f27aa8; --c-env:#5fd08c; --c-med:#6aa2f5; color-scheme:dark}
+    :root:not([data-theme="light"]){--bg:#101216; --fg:#e8e9ec; --label:rgba(255,255,255,.9); --label-lite:rgba(255,255,255,.58); --muted:#8b909b; --edge:#5b616d; --node:#c7cbd4; --accent:#fb923c; --c-arts:#a58cf2; --c-child:#f27aa8; --c-env:#5fd08c; --c-med:#6aa2f5; color-scheme:dark}
   }
-  :root[data-theme="dark"]{--bg:#101216; --fg:#e8e9ec; --label:rgba(255,255,255,.9); --muted:#8b909b; --edge:#5b616d; --node:#c7cbd4; --accent:#fb923c; --c-arts:#a58cf2; --c-child:#f27aa8; --c-env:#5fd08c; --c-med:#6aa2f5; color-scheme:dark}
+  :root[data-theme="dark"]{--bg:#101216; --fg:#e8e9ec; --label:rgba(255,255,255,.9); --label-lite:rgba(255,255,255,.58); --muted:#8b909b; --edge:#5b616d; --node:#c7cbd4; --accent:#fb923c; --c-arts:#a58cf2; --c-child:#f27aa8; --c-env:#5fd08c; --c-med:#6aa2f5; color-scheme:dark}
   html,body{height:100%}
   body{background:var(--bg);color:var(--fg);font-family:var(--font);overflow:hidden;
     padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -49,12 +49,12 @@
   #fa .chip::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dot);margin-right:5px}
   .node:focus{outline:none}
   .node:focus-visible path{stroke:var(--fg);stroke-width:2}
-  .node text{font-size:10.5px;font-weight:400;fill:var(--label);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:2.5px;stroke-linejoin:round;opacity:0;transition:opacity .15s}
+  .node text{font-size:10.5px;font-weight:300;fill:var(--label-lite);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:2.5px;stroke-linejoin:round;opacity:0;transition:opacity .15s}
   .node,.node .dot{cursor:pointer}
   .node.on .dot{filter:none}
   .node.lab text,.node.on text{opacity:1}
-  .node.on text{font-weight:500}
-  .node.multi text{font-weight:500}
+  .node.on text{font-weight:500;fill:var(--label)}
+  .node.multi text{font-weight:500;fill:var(--label)}
   .node.ddf text{opacity:1;font-weight:500;font-size:12px;fill:var(--fg)}
   :root{--pw:0px}
   header{right:calc(var(--pw) + max(16px,env(safe-area-inset-right,0px)))!important}
