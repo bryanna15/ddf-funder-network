@@ -59,6 +59,13 @@
   :root{--pw:0px}
   header{right:calc(var(--pw) + max(16px,env(safe-area-inset-right,0px)))!important}
   #cap,footer{right:calc(var(--pw) + max(16px,env(safe-area-inset-right,0px)))!important}
+  #about{pointer-events:auto;margin:10px auto 0;max-width:min(620px,100%);text-align:center;font-size:12px;color:var(--muted)}
+  #about summary{display:inline-block;cursor:pointer;list-style:none;color:var(--muted);border-bottom:1px solid transparent}
+  #about summary::-webkit-details-marker{display:none}
+  #about summary:after{content:" \203A";display:inline-block;transition:transform .15s}
+  #about[open] summary:after{transform:rotate(90deg)}
+  #about summary:hover,#about[open] summary{color:var(--fg);border-bottom-color:var(--edge)}
+  #about p{margin:8px 0 0;line-height:1.5;text-align:left;background:var(--bg);padding:2px 0}
   #counts{position:fixed;z-index:3;top:calc(env(safe-area-inset-top,0px) + 14px);right:calc(var(--pw) + max(16px,env(safe-area-inset-right,0px)));display:flex;gap:14px}
   .lite{font:400 12px var(--font);color:var(--muted);background:none;border:0;padding:2px 0;cursor:pointer;border-bottom:1px solid transparent}
   .lite:hover,.lite[aria-expanded="true"]{color:var(--fg);border-bottom-color:var(--edge)}
@@ -110,6 +117,10 @@
     <div class="grp" id="fa" role="group" aria-label="Filter by DDF program"><span>DDF program</span></div>
     <button id="clear" type="button" hidden>Clear filters</button>
   </div>
+  <details id="about"><summary>About this data</summary>
+    <p>Each dot represents a funder that has co-funded a program with the Doris Duke Foundation. Funders of the same program cluster together and link to each other. Thicker, shorter lines to DDF mean larger shared programs. Bigger dots are funders with larger assets, and color is the DDF program.</p>
+    <p>Programs come from DDF and partner announcements. Asset figures come from public tax filings and foundation financial statements, and funders with no figure found are drawn hollow. Humanity AI's DDF program area is assumed.</p>
+  </details>
 </header>
 <svg id="svg" role="img" aria-label="Spring network with the Doris Duke Foundation at the center and the funders it has co-funded programs with around it."><g id="vp"><g id="peers"></g><g id="edges"></g><g id="hits"></g><g id="plabels"></g><g id="nodes"></g></g></svg>
 <div id="counts"><button type="button" class="lite" id="nF" aria-expanded="false"></button><button type="button" class="lite" id="nP" aria-expanded="false"></button></div>
