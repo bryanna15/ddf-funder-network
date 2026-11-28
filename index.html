@@ -244,7 +244,7 @@ function update(){
   nodeSel.attr("class",d=>"node"+(d.ddf?" ddf":((d.weight>=100||(d.assets&&d.assets[0]>=3000))?" lab":""))+(!d.ddf&&!d.assets?" nodata":"")+(!d.ddf&&d.active.length>=2?" multi":""))
     .attr("aria-label",d=>d.ddf?"Doris Duke Foundation":`${d.id}: ${d.active.map(p=>p.id).join(", ")}`)
     .call(drag)
-    .on("mouseenter",(e,d)=>{clearTimeout(clearT);if(!pinned)focusOn(d)}).on("mouseleave",()=>{if(!pinned)clearT=setTimeout(clear,250)})
+    .on("mouseenter",(e,d)=>{clearTimeout(clearT);if(!pinned)focusOn(d);nodeTip(e,d)}).on("mousemove",moveTip).on("mouseleave",()=>{tip.hidden=true;if(!pinned)clearT=setTimeout(clear,250)})
     .on("focus",(e,d)=>{if(!pinned)focusOn(d)}).on("blur",()=>{if(!pinned)clear()})
     .on("click",(e,d)=>{e.stopPropagation();pinNode(d);})
     .on("keydown",(e,d)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pinNode(d);}});
@@ -427,6 +427,11 @@ function edgeTip(e,d){
   }
   tip.innerHTML=html; tip.hidden=false; moveTip(e);
   if(d.edge) edgeSel.classed("on",x=>x===l);
+}
+function nodeTip(e,d){
+  if(d.ddf){tip.hidden=true;return;}
+  tip.innerHTML=`<b>${d.id}</b><br>`+d.active.map(p=>`<span>${p.id}</span>`).join("<br>");
+  tip.hidden=false; moveTip(e);
 }
 function moveTip(e){
   const r=tip.getBoundingClientRect();
