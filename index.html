@@ -60,6 +60,17 @@
   :root{--pw:0px}
   header{right:calc(var(--pw) + max(16px,env(safe-area-inset-right,0px)))!important}
   #cap,footer{right:calc(var(--pw) + max(16px,env(safe-area-inset-right,0px)))!important}
+  #gpw select{font:500 11px var(--font);color:var(--fg);background:var(--bg);border:1px solid var(--edge);border-radius:6px;padding:3px 6px;max-width:220px}
+  .rng{position:relative;width:190px;height:20px}
+  .rng .trk,.rng .fill{position:absolute;top:9px;height:2px;border-radius:2px}
+  .rng .trk{left:0;right:0;background:color-mix(in srgb,var(--edge) 55%,transparent)}
+  .rng .fill{background:var(--fg)}
+  .rng input{position:absolute;left:0;top:0;width:100%;height:20px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+  .rng input::-webkit-slider-runnable-track{background:none;height:20px}
+  .rng input::-moz-range-track{background:none}
+  .rng input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--fg);cursor:pointer;margin-top:3px}
+  .rng input::-moz-range-thumb{pointer-events:auto;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--fg);cursor:pointer}
+  #y0,#y1{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
   #about{pointer-events:auto;margin:10px auto 0;max-width:min(620px,100%);text-align:center;font-size:12px;color:var(--muted)}
   #about summary{display:inline-block;cursor:pointer;list-style:none;color:var(--muted);border-bottom:1px solid transparent}
   #about summary::-webkit-details-marker{display:none}
@@ -119,13 +130,14 @@
 <header>
   <h1>DDF Funders Network</h1>
   <div id="filters">
-    <div class="grp" id="fy" role="group" aria-label="Filter by year"><span>Year</span><button type="button" class="chip" id="play" aria-label="Play timeline">&#9654; Play</button></div>
+    <div class="grp" id="fy" role="group" aria-label="Filter by year"><button type="button" class="chip" id="play" aria-label="Play timeline">&#9654; Play</button><span id="y0">2008</span>
+      <div class="rng"><div class="trk"></div><div class="fill" id="rfill"></div><input type="range" id="r0" min="2008" max="2026" step="1" value="2008" aria-label="First year shown"><input type="range" id="r1" min="2008" max="2026" step="1" value="2026" aria-label="Last year shown"></div><span id="y1">2026</span></div>
     <div class="grp" id="fa" role="group" aria-label="Filter by DDF program"><span>DDF program</span></div>
+    <label class="grp" id="gpw"><span>Grant Programs</span><select id="gp" aria-label="Grant program"><option value="">All</option></select></label>
     <button id="clear" type="button" hidden>Reset</button>
   </div>
   <details id="about"><summary>About this data</summary>
-    <p>Each dot represents a funder that has co-funded a program with the Doris Duke Foundation. Funders of the same program cluster together and link to each other. Thicker, shorter lines to DDF mean larger shared programs. Bigger dots are funders with larger assets, and color is the DDF program.</p>
-    <p>Programs come from DDF and partner announcements. Asset figures come from public tax filings and foundation financial statements, and funders with no figure found are drawn hollow. Humanity AI's DDF program area is assumed.</p>
+    <p>Each dot represents a funder that has backed a program with the Doris Duke Foundation (DDF). Node color is the DDF program, split when a funder backs more than one. Node size is the funder's endowment (assets under management for FY23, or total assets from tax filings, 2023-2024; faint nodes had no figure found). Line width is the combined size of the programs two funders share, so it is not either funder's own contribution, which is mostly undisclosed. Amounts mean different things by program (a pledge, a goal, a first round, a cumulative total); each program's detail card says which. Dotted lines mean no amount was found. Faint lines connect funders that co-fund the same program; they show shared membership, not a direct relationship. Each group clusters together. Drag a node to move it. Years are when a program was announced or reported. The two handles set the first and last year shown; Play moves the end handle forward. Research as of Nov 12, 2026.</p>
   </details>
 </header>
 <svg id="svg" role="img" aria-label="Spring network with the Doris Duke Foundation at the center and the funders it has co-funded programs with around it."><g id="vp"><g id="peers"></g><g id="edges"></g><g id="hits"></g><g id="plabels"></g><g id="nodes"></g></g></svg>
@@ -229,10 +241,10 @@ const drag=d3.drag().clickDistance(6)
   .on("end",(e,d)=>{if(!e.active)sim.alphaTarget(0); if(!d.ddf){d.fx=null;d.fy=null;}});
 
 // ---- filters
-const selY=new Set(), selA=new Set();
+const YMIN=2008, YMAX=2026; let yr=[YMIN,YMAX], selP=null; const selA=new Set();
 function update(){
   pinned=null;
-  act=PROGRAMS.filter(p=>(!selY.size||selY.has(p.year))&&(!selA.size||selA.has(p.area)));
+  act=PROGRAMS.filter(p=>p.year>=yr[0]&&p.year<=yr[1]&&(!selP||p.id===selP)&&(!selA.size||selA.has(p.area)));
   const on=new Set(act);
   allF.forEach(f=>{
     f.active=f.programs.filter(p=>on.has(p));
@@ -290,7 +302,7 @@ function update(){
   sim.alpha(.8).restart();
 
   // controls and caption
-  document.querySelectorAll("#fy .chip").forEach(b=>b.setAttribute("aria-pressed",selY.has(+b.dataset.v)));
+  syncRange();
   document.querySelectorAll("#fa .chip").forEach(b=>b.setAttribute("aria-pressed",selA.has(b.dataset.v)));
   syncReset();
   panelSync();
@@ -307,9 +319,27 @@ function chips(host,vals,set,conv,dot){
     host.append(b);
   });
 }
-chips(document.getElementById("fy"),YEARS,selY,v=>+v);
 chips(document.getElementById("fa"),AREAS,selA,v=>v,v=>AREA_COLOR[v]);
-document.getElementById("clear").onclick=()=>{stopPlay();selY.clear();selA.clear();if(view){view=null;stack=[];setOpen(false);}pinned=null;update();clear();};
+document.getElementById("clear").onclick=()=>{stopPlay();yr=[YMIN,YMAX];selP=null;gp.value="";selA.clear();if(view){view=null;stack=[];setOpen(false);}pinned=null;update();clear();};
+
+// ---- year range (two handles) and Grant Programs dropdown
+const r0=document.getElementById("r0"), r1=document.getElementById("r1"), gp=document.getElementById("gp");
+function syncRange(){
+  r0.value=yr[0]; r1.value=yr[1];
+  document.getElementById("y0").textContent=yr[0]; document.getElementById("y1").textContent=yr[1];
+  const f=document.getElementById("rfill"), span=YMAX-YMIN;
+  f.style.left=((yr[0]-YMIN)/span*100)+"%"; f.style.right=((YMAX-yr[1])/span*100)+"%";
+}
+r0.oninput=()=>{stopPlay();yr[0]=Math.min(+r0.value,yr[1]);update();};
+r1.oninput=()=>{stopPlay();yr[1]=Math.max(+r1.value,yr[0]);update();};
+[...PROGRAMS].sort((a,b)=>a.area.localeCompare(b.area)||a.id.localeCompare(b.id)).forEach(p=>{
+  const o=document.createElement("option");o.value=p.id;o.textContent=p.id;gp.append(o);
+});
+gp.onchange=()=>{
+  stopPlay(); selP=gp.value||null; update();
+  if(selP){stack=[];view={t:"program",id:selP};setOpen(true);render();}
+  else if(view){closePanel();}
+};
 
 // ---- timeline playback: programs accumulate year by year; the year shows large at top left
 const yrEl=document.getElementById("yr"), playBtn=document.getElementById("play");
@@ -321,16 +351,16 @@ function stopPlay(){
   playBtn.innerHTML="&#9654; Play";playBtn.setAttribute("aria-label","Play timeline");
 }
 function startPlay(){
-  let i=0;
+  const first=Math.max(yr[0],Math.min(...PROGRAMS.map(p=>p.year)));
+  let y=first;
   const step=()=>{
-    selY.clear();YEARS.slice(0,i+1).forEach(y=>selY.add(y));
-    yrEl.textContent=YEARS[i];update();placeYr();
-    if(++i>=YEARS.length){clearInterval(playT);playT=setTimeout(stopPlay,2200);}
+    yr[1]=y; yrEl.textContent=y; update(); placeYr();
+    if(++y>yr[1]&&y>YMAX){clearInterval(playT);playT=setTimeout(stopPlay,2200);}
   };
   playBtn.innerHTML="&#10074;&#10074; Pause";playBtn.setAttribute("aria-label","Pause timeline");
   placeYr();yrEl.hidden=false;
   step();
-  if(i<YEARS.length) playT=setInterval(step,1800);
+  if(y<=YMAX) playT=setInterval(step,900);
 }
 playBtn.onclick=()=>{playT===null?startPlay():stopPlay();};
 addEventListener("resize",()=>{if(playT!==null)placeYr();});
@@ -434,7 +464,7 @@ cap.addEventListener("mouseenter",()=>clearTimeout(clearT));
 cap.addEventListener("mouseleave",()=>{if(!pinned)clear();});
 cap.addEventListener("click",e=>{const a=e.target.closest("a.more");if(!a)return;e.preventDefault();e.stopPropagation();
   show({t:"funder",id:a.dataset.id});});
-function syncReset(){document.getElementById("clear").hidden=!(selY.size||selA.size||pinned||view);}
+function syncReset(){document.getElementById("clear").hidden=!(yr[0]!==YMIN||yr[1]!==YMAX||selP||selA.size||pinned||view);}
 function unpin(){pinned=null;clear();}
 svg.on("click",()=>{if(pinned)unpin();});
 addEventListener("keydown",e=>{if(e.key==="Escape"){if(view)closePanel();else if(pinned)unpin();}});
