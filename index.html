@@ -26,8 +26,8 @@
   .chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
   .chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   #clear{font:400 11px var(--font);background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:3px 2px}
-  svg{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
-  svg:active{cursor:grabbing}
+  #svg{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+  #svg:active{cursor:grabbing}
   .edge{stroke:var(--edge);stroke-opacity:.4;fill:none;stroke-linecap:round}
   .edge.nodata{stroke-dasharray:2 4;stroke-opacity:.5}
   .edge.on{stroke:var(--edge);stroke-opacity:.6}
@@ -48,8 +48,35 @@
   .node.lab text,.node.on text{opacity:1}
   .node.on text{font-weight:500}
   .node.ddf text{opacity:1;font-weight:500;font-size:12px}
+  :root{--pw:0px}
+  header{right:calc(var(--pw) + max(16px,env(safe-area-inset-right,0px)))!important}
+  #cap,footer{right:calc(var(--pw) + max(16px,env(safe-area-inset-right,0px)))!important}
+  #counts{position:fixed;z-index:3;top:calc(env(safe-area-inset-top,0px) + 14px);right:calc(var(--pw) + max(16px,env(safe-area-inset-right,0px)));display:flex;gap:14px}
+  .lite{font:400 12px var(--font);color:var(--muted);background:none;border:0;padding:2px 0;cursor:pointer;border-bottom:1px solid transparent}
+  .lite:hover,.lite[aria-expanded="true"]{color:var(--fg);border-bottom-color:var(--edge)}
+  .lite:after{content:" \203A"}
+  #panel{position:fixed;z-index:4;top:0;right:0;bottom:0;width:min(360px,40vw);background:var(--bg);border-left:1px solid var(--edge);display:flex;flex-direction:column;
+    padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px);font-size:12px;line-height:1.45}
+  #panel[hidden]{display:none}
+  .ph{display:flex;align-items:center;gap:8px;padding:14px 16px 8px}
+  #ptitle{flex:1;min-width:0;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+  .ph .lite:after{content:none}
+  #pback{display:block;width:100%;text-align:left;padding:0 16px 6px;box-sizing:border-box}
+  #pback:after{content:none}
+  #pback[hidden]{display:none}
+  #pbody{flex:1;overflow:auto;padding:0 16px 24px}
+  #pbody .meta{color:var(--muted);margin:2px 0 12px}
+  #pbody h3{margin:16px 0 4px;font-size:10.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;color:var(--fg);background:none;border:0;border-bottom:1px solid color-mix(in srgb,var(--edge) 35%,transparent);padding:7px 2px;cursor:pointer}
+  .row:hover{background:color-mix(in srgb,var(--edge) 14%,transparent)}
+  .row .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+  .row .sub{color:var(--muted);font-size:11px;white-space:nowrap}
+  .row .dots{display:inline-flex;gap:2px}
+  .row .dots i,.dotc{display:inline-block;width:7px;height:7px;border-radius:50%;flex:none}
+  #pbody a.lnk{color:var(--fg);text-decoration:underline;text-underline-offset:2px;cursor:pointer;margin-right:8px;white-space:nowrap}
+  @media (max-width:759px){#panel{top:auto;left:0;width:auto;height:55vh;border-left:0;border-top:1px solid var(--edge)}}
   #yr{position:fixed;left:max(16px,env(safe-area-inset-left,0px));font:300 50px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#c4c4c4;z-index:1;pointer-events:none;font-variant-numeric:tabular-nums}
-  #cap{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(58px + env(safe-area-inset-bottom,0px));
+  #cap{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(96px + env(safe-area-inset-bottom,0px));
     font-size:13px;line-height:1.45;min-height:2.9em;z-index:2;pointer-events:none}
   #tip{position:fixed;z-index:5;pointer-events:none;max-width:260px;padding:8px 10px;border-radius:6px;background:var(--bg);color:var(--fg);border:1px solid var(--edge);font-size:12px;line-height:1.45;box-shadow:0 2px 10px rgba(0,0,0,.12)}
   #tip span{color:var(--muted)}
@@ -75,6 +102,8 @@
   </div>
 </header>
 <svg id="svg" role="img" aria-label="Spring network with the Doris Duke Foundation at the center and the funders it has co-funded programs with around it."><g id="vp"><g id="peers"></g><g id="edges"></g><g id="hits"></g><g id="plabels"></g><g id="nodes"></g></g></svg>
+<div id="counts"><button type="button" class="lite" id="nF" aria-expanded="false"></button><button type="button" class="lite" id="nP" aria-expanded="false"></button></div>
+<aside id="panel" hidden aria-label="Details"><div class="ph"><span id="ptitle"></span><button type="button" class="lite" id="pclose" aria-label="Close panel">Close</button></div><button type="button" class="lite" id="pback" hidden></button><div id="pbody"></div></aside>
 <div id="yr" hidden aria-hidden="true"></div>
 <div id="cap" aria-live="polite"></div>
 <div id="tip" hidden></div>
@@ -210,8 +239,8 @@ function update(){
     .call(drag)
     .on("mouseenter",(e,d)=>{clearTimeout(clearT);if(!pinned)focusOn(d)}).on("mouseleave",()=>{if(!pinned)clearT=setTimeout(clear,250)})
     .on("focus",(e,d)=>{if(!pinned)focusOn(d)}).on("blur",()=>{if(!pinned)clear()})
-    .on("click",(e,d)=>{e.stopPropagation();if(pinned===d){unpin();return;}pinned=d;focusOn(d);})
-    .on("keydown",(e,d)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();if(pinned===d)unpin();else{pinned=d;focusOn(d);}}});
+    .on("click",(e,d)=>{e.stopPropagation();pinNode(d);})
+    .on("keydown",(e,d)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pinNode(d);}});
   // Dot = one slice per DDF program the funder is active in (filters change this); DDF itself is a plain orange dot.
   nodeSel.each(function(d){
     const items=d.ddf?["ddf"]:[...new Set(d.active.map(p=>p.area))];
@@ -234,6 +263,7 @@ function update(){
   document.querySelectorAll("#fy .chip").forEach(b=>b.setAttribute("aria-pressed",selY.has(+b.dataset.v)));
   document.querySelectorAll("#fa .chip").forEach(b=>b.setAttribute("aria-pressed",selA.has(b.dataset.v)));
   document.getElementById("clear").hidden=!(selY.size||selA.size);
+  panelSync();
   clear();
 }
 function chips(host,vals,set,conv,dot){
@@ -273,20 +303,108 @@ function startPlay(){
 playBtn.onclick=()=>{playT===null?startPlay():stopPlay();};
 addEventListener("resize",()=>{if(playT!==null)placeYr();});
 
+// ---- side panel: funders list, programs list, and a detail view for each
+const panel=document.getElementById("panel"), pbody=document.getElementById("pbody"), ptitle=document.getElementById("ptitle"), pback=document.getElementById("pback");
+const nF=document.getElementById("nF"), nP=document.getElementById("nP");
+let view=null, stack=[];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pw=()=>innerWidth>=760?Math.min(360,innerWidth*.4):0;
+const col=a=>AREA_COLOR[a];
+function setOpen(open){
+  panel.hidden=!open;
+  document.documentElement.style.setProperty("--pw",open?pw()+"px":"0px");
+  W=innerWidth-(open?pw():0); ddf.fx=W/2; aim(); sim.alpha(.5).restart();
+}
+function show(v){ if(view&&JSON.stringify(view)!==JSON.stringify(v)) stack.push(view); view=v; setOpen(true); render(); }
+function openList(kind){
+  if(view&&!stack.length&&view.t===kind){closePanel();return;}
+  stack=[]; view={t:kind}; setOpen(true); render();
+}
+function closePanel(){ view=null; stack=[]; setOpen(false); pinned=null; clear(); render(); }
+function back(){ view=stack.pop()||{t:"funders"}; render(); }
+const fRow=f=>`<button type="button" class="row" data-f="${esc(f.id)}"><span class="dots">${[...new Set(f.active.map(p=>p.area))].map(a=>`<i style="background:${col(a)}"></i>`).join("")}</span><span class="nm">${esc(f.id)}</span><span class="sub">${f.assets?fmtA(f.assets[0]):"no figure"}</span></button>`;
+const pRow=p=>`<button type="button" class="row" data-p="${esc(p.id)}"><i class="dotc" style="background:${col(p.area)}"></i><span class="nm">${esc(p.id)}</span><span class="sub">${p.total?fmt(p.total):"amount n/s"} · ${esc(p.date)}</span></button>`;
+function panelSync(){
+  const nf=nodes.length-1;
+  nF.textContent=`${nf} funder${nf===1?"":"s"}`; nP.textContent=`${act.length} program${act.length===1?"":"s"}`;
+  if(view) render();
+  else { nF.setAttribute("aria-expanded","false"); nP.setAttribute("aria-expanded","false"); }
+}
+function render(){
+  const root=stack.length?stack[0]:view;
+  nF.setAttribute("aria-expanded",String(!!view&&root.t==="funders"));
+  nP.setAttribute("aria-expanded",String(!!view&&root.t==="programs"));
+  if(!view){ return; }
+  const fs=nodes.filter(n=>!n.ddf);
+  if(view.t==="funder"&&!fs.find(f=>f.id===view.id)||view.t==="program"&&!act.find(p=>p.id===view.id)){ stack=[]; view={t:view.t==="funder"?"funders":"programs"}; }
+  const prev=stack[stack.length-1];
+  pback.hidden=!prev;
+  if(prev) pback.innerHTML="&lsaquo; Back to "+(prev.t==="funders"?"funders list":prev.t==="programs"?"programs list":esc(prev.id));
+  let html="";
+  if(view.t==="funders"){
+    ptitle.textContent=`${fs.length} funders`;
+    const list=[...fs].sort((a,b)=>(b.assets?b.assets[0]:-1)-(a.assets?a.assets[0]:-1)||a.id.localeCompare(b.id));
+    html=`<p class="meta">Sorted by assets. Dot colors are the DDF programs each funder is in.</p>`+list.map(fRow).join("");
+    pinned=null;clear();
+  } else if(view.t==="programs"){
+    ptitle.textContent=`${act.length} programs`;
+    const list=[...act].sort((a,b)=>a.area.localeCompare(b.area)||a.id.localeCompare(b.id));
+    html=`<p class="meta">Grouped by DDF program area.</p>`+list.map(pRow).join("");
+    pinned=null;clear();
+  } else if(view.t==="funder"){
+    const f=fs.find(x=>x.id===view.id);
+    ptitle.textContent=f.id;
+    const co=new Set();f.active.forEach(p=>p.funders.forEach(x=>{if(x!==f.id)co.add(x)}));
+    html=`<p class="meta">${f.assets?`Assets ${fmtA(f.assets[0])} (${esc(f.assets[1])})`:"No asset figure found"}</p>
+      <h3>Programs with DDF</h3>${f.active.map(pRow).join("")}
+      <h3>Co-funds with ${co.size} other funder${co.size===1?"":"s"}</h3><div>${[...co].sort().map(x=>`<a class="lnk" href="#" data-f="${esc(x)}">${esc(x)}</a>`).join(" ")}</div>`;
+    pinned=f;focusOn(f);
+  } else if(view.t==="program"){
+    const p=act.find(x=>x.id===view.id);
+    ptitle.textContent=p.id;
+    html=`<p class="meta"><i class="dotc" style="background:${col(p.area)}"></i> ${esc(p.area)} · ${p.total?fmt(p.total)+" shared":"amount not stated"} · ${esc(p.date)}${p.assumed?" · program assumed":""}</p>
+      <h3>${p.funders.length} funders with DDF</h3>`+p.funders.map(id=>fs.find(f=>f.id===id)).filter(Boolean).sort((a,b)=>(b.assets?b.assets[0]:-1)-(a.assets?a.assets[0]:-1)).map(fRow).join("");
+    pinned=null;clear();
+  }
+  pbody.innerHTML=html; pbody.scrollTop=0;
+}
+function hlProgram(p){
+  const co=new Set(p.funders); co.add(ddf.id);
+  nodeSel.classed("off",n=>!co.has(n.id)).classed("on",false);
+  edgeSel.classed("off",l=>!co.has(l.target.id)).classed("on",false);
+  peerSel.classed("off",l=>!(co.has(l.source.id)&&co.has(l.target.id)));
+}
+function pinNode(d){
+  if(pinned===d){unpin();return;}
+  if(view) show({t:"funder",id:d.id}); else {pinned=d;focusOn(d);}
+}
+pbody.addEventListener("click",e=>{
+  const f=e.target.closest("[data-f]"),p=e.target.closest("[data-p]");
+  if(f){e.preventDefault();show({t:"funder",id:f.dataset.f});}
+  else if(p){e.preventDefault();show({t:"program",id:p.dataset.p});}
+});
+pbody.addEventListener("mouseover",e=>{
+  const f=e.target.closest("[data-f]"); if(!f||pinned||(view&&view.t==="funder")) return;
+  const d=nodes.find(n=>n.id===f.dataset.f); if(d) focusOn(d);
+});
+pbody.addEventListener("mouseleave",()=>{if(!pinned)clear();});
+pback.onclick=back;
+document.getElementById("pclose").onclick=closePanel;
+nF.onclick=()=>openList("funders"); nP.onclick=()=>openList("programs");
+
 // ---- focus and caption
 const cap=document.getElementById("cap");
 let pinned=null,clearT;
 cap.addEventListener("mouseenter",()=>clearTimeout(clearT));
 cap.addEventListener("mouseleave",()=>{if(!pinned)clear();});
 cap.addEventListener("click",e=>{const a=e.target.closest("a.more");if(!a)return;e.preventDefault();e.stopPropagation();
-  const d=nodes.find(n=>n.id===a.dataset.id);if(!d)return;if(pinned===d)unpin();else{pinned=d;focusOn(d);}});
+  show({t:"funder",id:a.dataset.id});});
 function unpin(){pinned=null;clear();}
 svg.on("click",()=>{if(pinned)unpin();});
-addEventListener("keydown",e=>{if(e.key==="Escape"&&pinned)unpin();});
+addEventListener("keydown",e=>{if(e.key==="Escape"){if(view)closePanel();else if(pinned)unpin();}});
 function idleText(){
   if(!act.length) return `<b>No programs match both filters.</b><br><span>Clear one filter to see more.</span>`;
-  const n=nodes.length-1;
-  return `<span>${n} funder${n===1?"":"s"} across ${act.length} program${act.length===1?"":"s"}. Hover or tap a funder to see its programs and co-funders; click to pin it. Drag to rearrange, scroll to zoom.</span>`;
+  return `<span>Hover or tap a funder to see its programs and co-funders; click to pin it. Drag to rearrange, scroll to zoom.</span>`;
 }
 let hitSel;
 const tip=document.getElementById("tip");
@@ -318,11 +436,12 @@ function focusOn(d){
   edgeSel.classed("off",l=>l.target.id!==d.id).classed("on",l=>l.target.id===d.id);
   peerSel.classed("off",l=>!mine(l)).classed("on",mine);
   const k=co.size-2;
-  cap.innerHTML=`<b>${d.id}</b> <a class="more" href="#" data-id="${d.id}">${pinned===d?"Click for less info":"Click for more info"} &rsaquo;</a> <span>${d.assets?`· assets ${fmtA(d.assets[0])} (${d.assets[1]})`:"· no asset figure found"}</span><br><span>${d.active.map(p=>`${p.id} (${p.area}${p.assumed?", program assumed":""}; ${p.total?fmt(p.total):"amount not stated"}, ${p.date})`).join(" · ")}</span><br><span>Co-funds with ${k} other funder${k===1?"":"s"}${pinned===d?" · Esc or click empty space to release":""}</span>`;
+  cap.innerHTML=`<b>${d.id}</b> <a class="more" href="#" data-id="${d.id}">Click for more info &rsaquo;</a> <span>${d.assets?`· assets ${fmtA(d.assets[0])} (${d.assets[1]})`:"· no asset figure found"}</span><br><span>${d.active.map(p=>`${p.id} (${p.area}${p.assumed?", program assumed":""}; ${p.total?fmt(p.total):"amount not stated"}, ${p.date})`).join(" · ")}</span><br><span>Co-funds with ${k} other funder${k===1?"":"s"}${pinned===d?" · Esc or click empty space to release":""}</span>`;
 }
 function clear(){
   nodeSel.classed("off",false).classed("on",false);edgeSel.classed("off",false).classed("on",false);peerSel.classed("off",false).classed("on",false);
   cap.innerHTML=idleText();
+  if(view&&view.t==="program"){const p=act.find(x=>x.id===view.id);if(p)hlProgram(p);}
 }
 
 // ---- legend
@@ -334,6 +453,6 @@ document.getElementById("legend").innerHTML=
   `<span><svg width="9" height="9" style="vertical-align:middle;margin-right:5px"><circle cx="4.5" cy="4.5" r="3.5" fill="none" stroke="var(--node)"/></svg>no figure found</span>`+
   `<span>Dot color is the DDF program; a split dot funds in more than one. Line width is the size of the shared programs, not each funder's own gift. DDF is drawn at a fixed size.</span>`;
 
-addEventListener("resize",()=>{W=innerWidth;H=innerHeight;ddf.fx=W/2;ddf.fy=CY();aim();sim.alpha(.4).restart();});
+addEventListener("resize",()=>{W=innerWidth-(view?pw():0);document.documentElement.style.setProperty("--pw",view?pw()+"px":"0px");H=innerHeight;ddf.fx=W/2;ddf.fy=CY();aim();sim.alpha(.4).restart();});
 update();
 </script>
