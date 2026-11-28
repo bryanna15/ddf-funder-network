@@ -92,6 +92,11 @@
   .row[data-p]:hover .nm{text-decoration-color:var(--fg)}
   .row .dots{display:inline-flex;gap:2px}
   .row .dots i,.dotc{display:inline-block;width:7px;height:7px;border-radius:50%;flex:none}
+  #pbody .site{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+  #pbody a.ext{color:var(--fg);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+  #pbody a.ext:hover{color:var(--accent)}
+  #pbody h3.cnt{text-transform:none;letter-spacing:0;font-size:12px;font-weight:400;margin:16px 0 4px}
+  #pbody h3.cnt b{color:var(--fg);font-weight:700}
   #pbody a.lnk{color:var(--fg);text-decoration:underline;text-underline-offset:2px;cursor:pointer;margin-right:8px;white-space:nowrap}
   @media (max-width:759px){#panel{top:auto;left:0;width:auto;height:55vh;border-left:0;border-top:1px solid var(--edge)}}
   #yr{position:fixed;left:max(16px,env(safe-area-inset-left,0px));font:300 50px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#c4c4c4;z-index:1;pointer-events:none;font-variant-numeric:tabular-nums}
@@ -137,7 +142,7 @@
 // Line width is the combined size of the programs a funder shares with DDF, not that funder's own contribution.
 // area = DDF program area. Humanity AI's area is an assumption (the sources do not say which DDF program leads it).
 const PROGRAMS = [
-  {id:"Humanity AI", total:500, date:"Oct 2025", year:2025, area:"Arts", assumed:true, funders:["Mellon","Ford","Lumina","Kapor","MacArthur","Mozilla","Omidyar Network","Packard","Siegal Family Endowment"]},
+  {id:"Humanity AI", total:500, date:"Oct 2025", year:2025, area:"Arts", assumed:true, funders:["Mellon","Ford","Lumina","Kapor","MacArthur","Mozilla","Omidyar Network","Packard","Siegel Family Endowment"]},
   {id:"Artists Make Technology", total:6.5, date:"Jan 2026", year:2026, area:"Arts", funders:["Mozilla","Hewlett","Ford"]},
   {id:"DDF–Ford technology grants", total:4, date:"Jul 2026", year:2026, area:"Arts", funders:["Ford"]},
   {id:"Artist Relief", total:10, date:"Apr 2020", year:2020, area:"Arts", funders:["Mellon","Ford","7G","Gottlieb","Amazon Literary Partnership","Warhol","Arison Arts","Tremaine","Frankenthaler","Jerome","Joan Mitchell","Knight","Kraus Family","Neiman","Metabolic Studio","Mike Kelley","Open Society","Pritzker Pucker","Salomon","Rauschenberg","Hostetler and Wrigley","Teiger","Wallace","de Kooning"]},
@@ -150,6 +155,8 @@ const YEARS=[...new Set(PROGRAMS.map(p=>p.year))].sort();
 const AREAS=["Arts","Child Well-being","Environment","Medical Research"]; // DDF's National Programs, in the site's navigation order
 const AREA_COLOR={"Arts":"var(--c-arts)","Child Well-being":"var(--c-child)","Environment":"var(--c-env)","Medical Research":"var(--c-med)"};
 
+// Official funder websites (funders with no entry have no link; sites not found or not confirmed are left out)
+const SITES={"Alaska Conservation": "https://alaskaconservation.org", "Amazon Literary Partnership": "https://www.aboutamazon.com/our-communities/community-engagement/amazon-literary-partnership", "American Cancer Society": "https://www.cancer.org", "American Heart Association": "https://www.heart.org", "Burroughs Wellcome Fund": "https://www.bwfund.org", "Christensen": "https://www.christensenfund.org", "Dana Foundation": "https://dana.org", "Decolonizing Wealth": "https://decolonizingwealth.com", "Donaghue Foundation": "https://donaghue.org", "Duke Endowment": "https://dukeendowment.org", "Ford": "https://www.fordfoundation.org", "Frankenthaler": "https://www.frankenthalerfoundation.org", "Gottlieb": "https://www.gottliebfoundation.org", "Hewlett": "https://hewlett.org", "Jerome": "https://www.jeromefdn.org", "Joan Mitchell": "https://www.joanmitchellfoundation.org", "Kaplan Fund": "https://www.jmkfund.org", "Kapor": "https://kaporfoundation.org", "Knight": "https://knightfoundation.org", "Lumina": "https://www.luminafoundation.org", "MacArthur": "https://www.macfound.org", "Mellon": "https://www.mellon.org", "Metabolic Studio": "https://www.metabolicstudio.org", "Mike Kelley": "https://www.mikekelleyfoundation.org", "Moore": "https://www.moore.org", "Mozilla": "https://foundation.mozilla.org", "Neiman": "https://leroyneimanfoundation.org", "Omidyar Network": "https://omidyar.com", "Open Society": "https://www.opensocietyfoundations.org", "Packard": "https://www.packard.org", "Prebys": "https://www.prebysfoundation.org", "Rauschenberg": "https://www.rauschenbergfoundation.org", "Re:wild": "https://www.rewild.org", "Resources Legacy": "https://resourceslegacyfund.org", "Rita Allen": "https://www.ritaallenfoundation.org", "Siegel Family Endowment": "https://www.siegelendowment.org", "Susan G. Komen": "https://www.komen.org", "Teiger": "https://www.teigerfoundation.org", "Templeton": "https://www.templeton.org", "Tremaine": "https://www.tremainefoundation.org", "Walder": "https://www.walderfoundation.org", "Wallace": "https://www.wallacefoundation.org", "Walton": "https://www.waltonfamilyfoundation.org", "Warhol": "https://warholfoundation.org", "Water Foundation": "https://waterfdn.org", "Wilburforce": "https://www.wilburforce.org", "Wyss": "https://www.wyssfoundation.org", "de Kooning": "https://www.dekooning.org"};
 const fmt = m => m>=1000 ? "$"+(m/1000)+"B" : "$"+(Math.round(m*10)/10)+"M";
 const fmtA = m => m>=1000 ? "$"+(m/1000).toFixed(m>=10000?1:2).replace(/\.?0+$/,"")+"B" : "$"+Math.round(m)+"M";
 
@@ -163,7 +170,7 @@ const ASSETS = {
   "Duke Endowment":[3567.3,"2024, total assets"], "Knight":[2533.4,"2024, total assets"], "American Heart Association":[2009.8,"mid-2025, total assets (public charity)"],
   "Wallace":[1829.9,"2025, total assets"], "Wyss":[1709.3,"2024, total assets"], "American Cancer Society":[1652.9,"Mar 2025, total assets (public charity)"],
   "Lumina":[1544.2,"2024, total assets"], "Prebys":[1092.6,"2024, total assets"], "Burroughs Wellcome Fund":[885.7,"Aug 2025, total assets"],
-  "Siegal Family Endowment":[568.1,"2024, total assets (filed as Siegel Family Endowment)"], "Rauschenberg":[524.3,"May 2025, total assets"],
+  "Siegel Family Endowment":[568.1,"2024, total assets (filed as Siegel Family Endowment)"], "Rauschenberg":[524.3,"May 2025, total assets"],
   "Warhol":[391.3,"Apr 2025, total assets"], "Omidyar Network":[382.5,"2024, total assets (Omidyar Network Fund)"],
   "Christensen":[327.1,"2024, total assets"], "Rita Allen":[203.3,"2024, total assets"], "Joan Mitchell":[198.4,"2025, total assets"],
   "Komen":[0,""], "Susan G. Komen":[178.9,"Mar 2025, total assets (public charity)"], "Frankenthaler":[173.2,"2024, total assets"],
@@ -381,9 +388,10 @@ function render(){
     const f=fs.find(x=>x.id===view.id);
     ptitle.textContent=f.id;
     const co=new Set();f.active.forEach(p=>p.funders.forEach(x=>{if(x!==f.id)co.add(x)}));
-    html=`<p class="meta">${f.assets?`Assets ${fmtA(f.assets[0])} (${esc(f.assets[1])})`:"No asset figure found"}</p>
-      <h3>Programs with DDF</h3>${f.active.map(pRow).join("")}
-      <h3>Co-funds with ${co.size} other funder${co.size===1?"":"s"}</h3><div>${[...co].sort().map(x=>`<a class="lnk" href="#" data-f="${esc(x)}">${esc(x)}</a>`).join(" ")}</div>`;
+    const np=f.active.length;
+    html=`<p class="meta site"><span>${f.assets?`Assets ${fmtA(f.assets[0])} (${esc(f.assets[1])})`:"No asset figure found"}</span>${SITES[f.id]?`<a class="ext" href="${esc(SITES[f.id])}" target="_blank" rel="noopener noreferrer">Website &#8599;</a>`:""}</p>
+      <h3 class="cnt"><b>${np}</b> program${np===1?"":"s"} with DDF</h3>${f.active.map(pRow).join("")}
+      <h3 class="cnt"><b>${co.size}</b> co-funder${co.size===1?"":"s"}</h3><div>${[...co].sort().map(x=>`<a class="lnk" href="#" data-f="${esc(x)}">${esc(x)}</a>`).join(" ")}</div>`;
     pinned=f;focusOn(f);
   } else if(view.t==="program"){
     const p=act.find(x=>x.id===view.id);
