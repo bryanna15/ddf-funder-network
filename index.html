@@ -294,7 +294,9 @@ function chips(host,vals,set,conv,dot){
     const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=v;b.dataset.v=v;b.setAttribute("aria-pressed","false");
     if(dot) b.style.setProperty("--dot",dot(v));
     if(v==="Arts") b.title="Includes Humanity AI, whose DDF program is assumed";
-    b.onclick=()=>{stopPlay();const k=conv(v);set.has(k)?set.delete(k):set.add(k);update();};
+    b.onclick=()=>{stopPlay();const k=conv(v);set.has(k)?set.delete(k):set.add(k);update();
+      if(host.id==="fa"&&set.size){stack=[];view={t:"programs"};setOpen(true);render();} // picking a DDF program opens the info panel with its programs
+    };
     host.append(b);
   });
 }
@@ -366,12 +368,12 @@ function render(){
   if(prev) pback.innerHTML="&lsaquo; Back to "+(prev.t==="funders"?"funders list":prev.t==="programs"?"programs list":esc(prev.id));
   let html="";
   if(view.t==="funders"){
-    ptitle.textContent=`${fs.length} funders`;
+    ptitle.textContent=`${fs.length} funder${fs.length===1?"":"s"}`;
     const list=[...fs].sort(byProgs);
     html=list.map(fRow).join("");
     pinned=null;clear();
   } else if(view.t==="programs"){
-    ptitle.textContent=`${act.length} programs`;
+    ptitle.textContent=`${act.length} program${act.length===1?"":"s"}`;
     const list=[...act].sort((a,b)=>a.area.localeCompare(b.area)||a.id.localeCompare(b.id));
     html=`<p class="meta">Grouped by DDF program area.</p>`+list.map(pRow).join("");
     pinned=null;clear();
