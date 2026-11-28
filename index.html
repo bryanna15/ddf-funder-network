@@ -79,6 +79,9 @@
   .row:hover{background:color-mix(in srgb,var(--edge) 14%,transparent)}
   .row .nm{flex:1;min-width:0;overflow-wrap:anywhere}
   .row .sub{color:var(--muted);font-size:11px;white-space:nowrap}
+  .row .chev{color:var(--muted);font-size:14px;line-height:1}
+  .row[data-p] .nm{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--fg) 35%,transparent);text-underline-offset:3px}
+  .row[data-p]:hover .nm{text-decoration-color:var(--fg)}
   .row .dots{display:inline-flex;gap:2px}
   .row .dots i,.dotc{display:inline-block;width:7px;height:7px;border-radius:50%;flex:none}
   #pbody a.lnk{color:var(--fg);text-decoration:underline;text-underline-offset:2px;cursor:pointer;margin-right:8px;white-space:nowrap}
@@ -331,7 +334,7 @@ function closePanel(){ view=null; stack=[]; setOpen(false); pinned=null; clear()
 function back(){ view=stack.pop()||{t:"funders"}; render(); }
 const byProgs=(a,b)=>b.active.length-a.active.length||a.id.localeCompare(b.id);
 const fRow=f=>`<button type="button" class="row" data-f="${esc(f.id)}"><span class="dots">${[...new Set(f.active.map(p=>p.area))].map(a=>`<i style="background:${col(a)}"></i>`).join("")}</span><span class="nm">${esc(f.id)}</span><span class="sub">${f.active.length} program${f.active.length===1?"":"s"}</span></button>`;
-const pRow=p=>`<button type="button" class="row" data-p="${esc(p.id)}"><i class="dotc" style="background:${col(p.area)}"></i><span class="nm">${esc(p.id)}</span><span class="sub">${p.total?fmt(p.total):"amount n/s"} · ${esc(p.date)}</span></button>`;
+const pRow=p=>`<button type="button" class="row" data-p="${esc(p.id)}"><i class="dotc" style="background:${col(p.area)}"></i><span class="nm">${esc(p.id)}</span><span class="sub">${p.total?fmt(p.total):"amount n/s"} · ${esc(p.date)}</span><span class="chev" aria-hidden="true">&rsaquo;</span></button>`;
 function panelSync(){
   const nf=nodes.length-1;
   nF.textContent=`${nf} funder${nf===1?"":"s"}`; nP.textContent=`${act.length} program${act.length===1?"":"s"}`;
