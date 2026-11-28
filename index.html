@@ -409,9 +409,10 @@ pbody.addEventListener("click",e=>{
 });
 pbody.addEventListener("mouseover",e=>{
   const f=e.target.closest("[data-f]"); if(!f||pinned||(view&&view.t==="funder")) return;
+  if(view&&view.t==="program"){ nodeSel.classed("on",n=>n.id===f.dataset.f); return; } // keep the program highlight, just mark the hovered funder
   const d=nodes.find(n=>n.id===f.dataset.f); if(d) focusOn(d);
 });
-pbody.addEventListener("mouseleave",()=>{if(!pinned)clear();});
+pbody.addEventListener("mouseleave",()=>{if(view&&view.t==="program"){nodeSel.classed("on",false);return;}if(!pinned)clear();});
 pback.onclick=back;
 document.getElementById("pclose").onclick=closePanel;
 nF.onclick=()=>openList("funders"); nP.onclick=()=>openList("programs");
