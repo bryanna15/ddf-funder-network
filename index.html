@@ -292,7 +292,7 @@ function focusOn(d){
   edgeSel.classed("off",l=>l.target.id!==d.id).classed("on",l=>l.target.id===d.id);
   peerSel.classed("off",l=>!mine(l)).classed("on",mine);
   const k=co.size-2;
-  cap.innerHTML=`<b>${d.id}</b> <a class="more" href="#" data-id="${d.id}">${pinned===d?"Less info":"More info"} &rsaquo;</a> <span>${d.assets?`· assets ${fmtA(d.assets[0])} (${d.assets[1]})`:"· no asset figure found"}</span><br><span>${d.active.map(p=>`${p.id} (${p.area}${p.assumed?", program assumed":""}; ${p.total?fmt(p.total):"amount not stated"}, ${p.date})`).join(" · ")}</span><br><span>Co-funds with ${k} other funder${k===1?"":"s"}${pinned===d?" · Esc or click empty space to release":""}</span>`;
+  cap.innerHTML=`<b>${d.id}</b> <a class="more" href="#" data-id="${d.id}">${pinned===d?"Click for less info":"Click for more info"} &rsaquo;</a> <span>${d.assets?`· assets ${fmtA(d.assets[0])} (${d.assets[1]})`:"· no asset figure found"}</span><br><span>${d.active.map(p=>`${p.id} (${p.area}${p.assumed?", program assumed":""}; ${p.total?fmt(p.total):"amount not stated"}, ${p.date})`).join(" · ")}</span><br><span>Co-funds with ${k} other funder${k===1?"":"s"}${pinned===d?" · Esc or click empty space to release":""}</span>`;
 }
 function clear(){
   nodeSel.classed("off",false).classed("on",false);edgeSel.classed("off",false).classed("on",false);peerSel.classed("off",false).classed("on",false);
