@@ -54,6 +54,8 @@
   #tip span{color:var(--muted)}
   .hit{stroke:transparent;stroke-width:12;fill:none;pointer-events:stroke;cursor:default}
   #cap b{font-weight:500}
+  #cap a.more{color:var(--fg);font-size:12px;text-decoration:underline;text-underline-offset:2px;margin:0 6px;cursor:pointer;pointer-events:auto}
+  #cap a.more:hover{color:var(--accent)}
   #cap span{color:var(--muted)}
   footer{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));
     display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;font-size:11px;color:var(--muted);z-index:2;pointer-events:none}
@@ -204,7 +206,7 @@ function update(){
   nodeSel.attr("class",d=>"node"+(d.ddf?" ddf":((d.weight>=100||(d.assets&&d.assets[0]>=3000))?" lab":""))+(!d.ddf&&!d.assets?" nodata":""))
     .attr("aria-label",d=>d.ddf?"Doris Duke Foundation":`${d.id}: ${d.active.map(p=>p.id).join(", ")}`)
     .call(drag)
-    .on("mouseenter",(e,d)=>{if(!pinned)focusOn(d)}).on("mouseleave",()=>{if(!pinned)clear()})
+    .on("mouseenter",(e,d)=>{clearTimeout(clearT);if(!pinned)focusOn(d)}).on("mouseleave",()=>{if(!pinned)clearT=setTimeout(clear,250)})
     .on("focus",(e,d)=>{if(!pinned)focusOn(d)}).on("blur",()=>{if(!pinned)clear()})
     .on("click",(e,d)=>{e.stopPropagation();if(pinned===d){unpin();return;}pinned=d;focusOn(d);})
     .on("keydown",(e,d)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();if(pinned===d)unpin();else{pinned=d;focusOn(d);}}});
@@ -247,7 +249,11 @@ document.getElementById("clear").onclick=()=>{selY.clear();selA.clear();update()
 
 // ---- focus and caption
 const cap=document.getElementById("cap");
-let pinned=null;
+let pinned=null,clearT;
+cap.addEventListener("mouseenter",()=>clearTimeout(clearT));
+cap.addEventListener("mouseleave",()=>{if(!pinned)clear();});
+cap.addEventListener("click",e=>{const a=e.target.closest("a.more");if(!a)return;e.preventDefault();e.stopPropagation();
+  const d=nodes.find(n=>n.id===a.dataset.id);if(!d)return;if(pinned===d)unpin();else{pinned=d;focusOn(d);}});
 function unpin(){pinned=null;clear();}
 svg.on("click",()=>{if(pinned)unpin();});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&pinned)unpin();});
@@ -286,7 +292,7 @@ function focusOn(d){
   edgeSel.classed("off",l=>l.target.id!==d.id).classed("on",l=>l.target.id===d.id);
   peerSel.classed("off",l=>!mine(l)).classed("on",mine);
   const k=co.size-2;
-  cap.innerHTML=`<b>${d.id}</b> <span>${d.assets?`· assets ${fmtA(d.assets[0])} (${d.assets[1]})`:"· no asset figure found"}</span><br><span>${d.active.map(p=>`${p.id} (${p.area}${p.assumed?", program assumed":""}; ${p.total?fmt(p.total):"amount not stated"}, ${p.date})`).join(" · ")}</span><br><span>Co-funds with ${k} other funder${k===1?"":"s"}${pinned===d?" · pinned, click again or press Esc to release":""}</span>`;
+  cap.innerHTML=`<b>${d.id}</b> <a class="more" href="#" data-id="${d.id}">${pinned===d?"Less info":"More info"} &rsaquo;</a> <span>${d.assets?`· assets ${fmtA(d.assets[0])} (${d.assets[1]})`:"· no asset figure found"}</span><br><span>${d.active.map(p=>`${p.id} (${p.area}${p.assumed?", program assumed":""}; ${p.total?fmt(p.total):"amount not stated"}, ${p.date})`).join(" · ")}</span><br><span>Co-funds with ${k} other funder${k===1?"":"s"}${pinned===d?" · Esc or click empty space to release":""}</span>`;
 }
 function clear(){
   nodeSel.classed("off",false).classed("on",false);edgeSel.classed("off",false).classed("on",false);peerSel.classed("off",false).classed("on",false);
